@@ -482,4 +482,4 @@ class WebSearchService {
     }
     return buf.toString();
   }
-
+}
