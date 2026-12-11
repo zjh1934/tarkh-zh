@@ -19,12 +19,14 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: 安装 Flutter 3.50.2
+      - name: 安装 Flutter stable（需 Dart >= 3.14）
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.50.2'
           channel: stable
           cache: true
+
+      - name: 打印 Flutter / Dart 版本
+        run: flutter --version
 
       - name: 接受 Android 许可
         run: |
@@ -44,12 +46,28 @@ jobs:
         run: |
           printf '\nandroid {\n    lint {\n        checkReleaseBuilds = false\n        abortOnError = false\n    }\n}\n' >> quanta_app/android/app/build.gradle.kts
 
+      - name: 依赖解析
+        working-directory: quanta_app
+        run: |
+          set -o pipefail
+          flutter pub get 2>&1 | tee /tmp/pub.log
+
       - name: 构建 APK
         working-directory: quanta_app
         run: |
-          flutter pub get
-          flutter build apk --release --target-platform android-arm64 --no-tree-shake-icons
+          set -o pipefail
+          flutter build apk --release --target-platform android-arm64 --no-tree-shake-icons 2>&1 | tee /tmp/build.log
           ls -lh build/app/outputs/flutter-apk/
+
+      - name: 回传构建日志
+        if: failure()
+        run: |
+          { echo '=== flutter pub get ==='; tail -n 120 /tmp/pub.log 2>/dev/null; echo '=== flutter build apk ==='; tail -n 200 /tmp/build.log 2>/dev/null; } > ci-build-tail.log
+          git config user.email 'ci@users.noreply.github.com'
+          git config user.name 'CI'
+          git add -f ci-build-tail.log
+          git commit -m 'ci: 上传构建日志' || true
+          git push origin HEAD:main || true
 
       - name: 校验并发布 Release
         env:
