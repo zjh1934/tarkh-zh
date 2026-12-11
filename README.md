@@ -1,3 +1,37 @@
+> **非官方二次开发版 / Unofficial community fork**
+> **上游（请先给它点 ⭐）：[RubenTorney/tarkh](https://github.com/RubenTorney/tarkh)**
+> 本仓库由上游 fork 而来，原生引擎 `quanta_core` 与模型权重均归原作者；我们只改 Flutter / Kotlin 与 prompt 层。
+
+<p align="center">
+  <a href="https://github.com/RubenTorney/tarkh"><img src="https://img.shields.io/badge/Upstream-RubenTorney%2Ftarkh-2D6A4F?style=for-the-badge&logo=github" alt="Upstream"></a>
+  <a href="https://github.com/zjh1934/tarkh-zh/releases/download/v1.3.1-zh-3/tarkh-zh-cn-arm64.apk"><img src="https://img.shields.io/badge/APK-%E4%B8%AD%E6%96%87%E5%8F%8B%E5%A5%BD%E7%89%88-2D6A4F?style=for-the-badge&logo=android" alt="Download APK"></a>
+  <a href="https://github.com/RubenTorney/tarkh/stargazers"><img src="https://img.shields.io/github/stars/RubenTorney/tarkh?label=Upstream%20stars" alt="Upstream stars"></a>
+</p>
+
+# Tarkh 中文友好版 · Chinese-friendly fork
+
+给中文用户做的 **App / prompt 层** 改造，基于上游 `v1.3.1`。解决「明明用中文提问，模型却一直用英文回答、还车轱辘话」的问题。
+
+| 改动 | 说明 |
+| --- | --- |
+| 默认简体中文 | UI 语言 + 默认中文 `systemPrompt`，顶栏语言不再只是界面翻译 |
+| 模板中文化 | 联网搜索上下文、Inkling 兜底指令、重复恢复模板全部改为中文 |
+| 复读护栏 | 引擎无 repetition penalty，在 App 层截断循环，且不写回历史 |
+| Think 默认关闭 | 减少英文思维链；独立包名 `dev.tarkh.cn`，可与官方版并存 |
+| 现成 APK | CI 复用官方 v1.3.1 原生库构建，直接安装 |
+
+**下载**：[`tarkh-zh-cn-arm64.apk`](https://github.com/zjh1934/tarkh-zh/releases/download/v1.3.1-zh-3/tarkh-zh-cn-arm64.apk) ·
+**中文说明**：[README-ZH.md](README-ZH.md) ·
+**上游同步与回馈**：[UPSTREAM.md](UPSTREAM.md) ·
+**交流**：[Discussions](https://github.com/zjh1934/tarkh-zh/discussions) / [Issues](https://github.com/zjh1934/tarkh-zh/issues)
+
+> **上游优先 / Upstream first**：引擎或模型的 bug 请优先回报到 [上游 Issues](https://github.com/RubenTorney/tarkh/issues)；本分支定期同步上游 `main`，不重训权重、不冒称官方。
+> 本 fork 也会出现在上游的 [Forks 页面](https://github.com/RubenTorney/tarkh/forks) 与 [Network 图](https://github.com/RubenTorney/tarkh/network/members)。
+
+---
+
+<!-- 以下为上游原始 README（英文），原样保留以便对照。 -->
+
 <p align="center">
   <img src="docs/screenshots/app-icon.png" width="88" alt="Tarkh Monochrome App Icon" />
 </p>
