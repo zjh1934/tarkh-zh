@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'app_language.dart';
+import 'context_policy.dart';
 
 enum ReasoningProtocol { automatic, standard, openAi, llamaCpp }
 
@@ -21,6 +22,9 @@ class ChatSettings {
     this.useEmbedded = false,
     this.endpoint = '',
     this.contextSize = 4096,
+    this.contextPolicy = ContextPolicy.rolling,
+    this.rollingTurns = 6,
+    this.contextBudgetRatio = 0.85,
     this.threads = 4,
     this.prefillThreads = 0,
     this.useGpuPrefill = false,
@@ -49,6 +53,9 @@ class ChatSettings {
   final bool useEmbedded;
   final String endpoint;
   final int contextSize;
+  final ContextPolicy contextPolicy;
+  final int rollingTurns;
+  final double contextBudgetRatio;
   final int threads;
   final int prefillThreads;
   final bool useGpuPrefill;
@@ -77,6 +84,9 @@ class ChatSettings {
     bool? useEmbedded,
     String? endpoint,
     int? contextSize,
+    ContextPolicy? contextPolicy,
+    int? rollingTurns,
+    double? contextBudgetRatio,
     int? threads,
     int? prefillThreads,
     bool? useGpuPrefill,
@@ -105,6 +115,9 @@ class ChatSettings {
       useEmbedded: useEmbedded ?? this.useEmbedded,
       endpoint: endpoint ?? this.endpoint,
       contextSize: contextSize ?? this.contextSize,
+      contextPolicy: contextPolicy ?? this.contextPolicy,
+      rollingTurns: rollingTurns ?? this.rollingTurns,
+      contextBudgetRatio: contextBudgetRatio ?? this.contextBudgetRatio,
       threads: threads ?? this.threads,
       prefillThreads: prefillThreads ?? this.prefillThreads,
       useGpuPrefill: useGpuPrefill ?? this.useGpuPrefill,

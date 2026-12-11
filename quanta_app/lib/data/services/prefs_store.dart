@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../domain/models/app_language.dart';
 import '../../domain/models/chat_settings.dart';
+import '../../domain/models/context_policy.dart';
 import '../../domain/models/peer_pairing.dart';
 import 'native_engine.dart';
 
@@ -35,9 +36,26 @@ class PrefsStore {
   static const _kVisionEnabled = 'quanta.visionEnabled';
   static const _kLanguage = 'quanta.language';
   static const _kTheme = 'quanta.theme';
+  static const _kDefaultsVersion = 'quanta.zhDefaultsVersion';
+  static const _kContextPolicy = 'quanta.contextPolicy';
+  static const _kRollingTurns = 'quanta.rollingTurns';
+  static const _kContextBudget = 'quanta.contextBudget';
+  // 每次调整中文版默认值时 +1；老存档会做一次性迁移，不需要卸载重装。
+  static const int _kCurrentDefaultsVersion = 2;
 
   Future<ChatSettings> load() async {
     final prefs = await SharedPreferences.getInstance();
+    // 旧版本把 systemPrompt 默认写成 ''、think 默认 true、语言跟随系统 locale，
+    // 且这些值一旦落盘就会覆盖新默认值 —— 这正是以前必须清数据/卸载重装的原因。
+    // 这里做一次性迁移：升级后把默认值写成中文版，之后用户自定义仍然保留。
+    if ((prefs.getInt(_kDefaultsVersion) ?? 0) < _kCurrentDefaultsVersion) {
+      await prefs.setInt(_kDefaultsVersion, _kCurrentDefaultsVersion);
+      await prefs.setString(_kSystem, const ChatSettings().systemPrompt);
+      await prefs.setBool(_kThink, const ChatSettings().think);
+      await prefs.setBool(_kWebSearch, false);
+      await prefs.setString(_kLanguage, AppLanguage.zh.name);
+      await prefs.setInt(_kContext, 8192);
+    }
     final themeStr = prefs.getString(_kTheme);
     final themeMode = switch (themeStr) {
       'light' => ThemeMode.light,
@@ -59,7 +77,14 @@ class PrefsStore {
           prefs.getBool(_kEmbedded) ??
           (NativeEngine.isAndroid && !prefs.containsKey(_kHost)),
       endpoint: prefs.getString(_kEndpoint) ?? '',
-      contextSize: (prefs.getInt(_kContext) ?? 4096).clamp(512, 131072),
+      contextSize: (prefs.getInt(_kContext) ?? 8192).clamp(512, 131072),
+      contextPolicy: ContextPolicy.values.firstWhere(
+        (v) => v.name == prefs.getString(_kContextPolicy),
+        orElse: () => ContextPolicy.rolling,
+      ),
+      rollingTurns: (prefs.getInt(_kRollingTurns) ?? 6).clamp(2, 24),
+      contextBudgetRatio:
+          (prefs.getDouble(_kContextBudget) ?? 0.85).clamp(0.4, 0.95),
       threads: (prefs.getInt(_kThreads) ?? 4).clamp(1, 16),
       prefillThreads: (prefs.getInt(_kPrefillThreads) ?? 0).clamp(0, 16),
       useGpuPrefill: prefs.getBool(_kGpuPrefill) ?? false,
@@ -78,9 +103,10 @@ class PrefsStore {
       maxTokens: prefs.getInt(_kMaxTokens) ?? 512,
       temperature: (prefs.getDouble(_kTemperature) ?? 0.6).clamp(0, 2),
       topP: (prefs.getDouble(_kTopP) ?? 0.95).clamp(0.05, 1),
-      systemPrompt: prefs.getString(_kSystem) ?? '',
+      systemPrompt:
+          prefs.getString(_kSystem) ?? const ChatSettings().systemPrompt,
       effort: effortLevels.contains(effort) ? effort : 'high',
-      think: prefs.getBool(_kThink) ?? true,
+      think: prefs.getBool(_kThink) ?? const ChatSettings().think,
       webSearch: prefs.getBool(_kWebSearch) ?? false,
       visionEnabled: prefs.getBool(_kVisionEnabled) ?? true,
       themeMode: themeMode,
@@ -98,6 +124,9 @@ class PrefsStore {
     await prefs.setBool(_kEmbedded, settings.useEmbedded);
     await prefs.setString(_kEndpoint, settings.endpoint);
     await prefs.setInt(_kContext, settings.contextSize);
+    await prefs.setString(_kContextPolicy, settings.contextPolicy.name);
+    await prefs.setInt(_kRollingTurns, settings.rollingTurns);
+    await prefs.setDouble(_kContextBudget, settings.contextBudgetRatio);
     await prefs.setInt(_kThreads, settings.threads);
     await prefs.setInt(_kPrefillThreads, settings.prefillThreads);
     await prefs.setBool(_kGpuPrefill, settings.useGpuPrefill);

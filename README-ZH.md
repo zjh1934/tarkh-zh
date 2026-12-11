@@ -1,28 +1,66 @@
 # Tarkh 中文友好版（基于上游 v1.3.1）
 
-> 上游：https://github.com/RubenTorney/tarkh
+> 上游：https://github.com/RubenTorney/tarkh · 非官方二次开发版
 
-## 改了什么
+## 这一版（zh-5）改了什么
 
-| 问题 | 上游 | 本分支 |
-| --- | --- | --- |
-| 顶栏「中文」只是 UI 翻译，不进 prompt | `settings.language` 不参与请求拼装 | 默认简体中文，并注入中文 system prompt |
-| 默认没有 system 消息 | `systemPrompt = ''` | 默认「始终使用简体中文回答……」 |
-| 开联网后每轮塞一段英文模板 | `formatSearchContext` 只有英/法 | 新增中文分支，标题、指令、提问全部中文 |
-| Inkling 兜底注入英文指令 | `Respond to the latest user message in its language.` | 改为中文 |
-| 车轱辘话回写历史，越聊越脏 | 引擎无 repetition penalty | App 层 `sanitizeChineseReply` 截断重复行/句，且不写回 `_history` |
-| Think 默认开，思维链常是英文 | `think = true` | 默认关闭 |
-| 与官方版不能并存 | `dev.quanta.quanta_app` | `dev.tarkh.cn` |
+### ① 固定包名 + 固定签名，覆盖安装不用卸载
+
+- 包名 `dev.tarkh.cn` 写死，CI 每次 grep 校验
+- CI 注入同一份 keystore，签名指纹恒定（见 `docs/SIGNING.md`）
+- **真正根因**：旧存档把 `systemPrompt = ''` / `think = true` / 系统 locale 落盘后
+  会一直覆盖中文默认值，以前只能清数据。本版加了一次性默认值迁移，
+  升级即生效，之后用户自定义仍保留
+
+### ② 模型下载页全部重做，全走国内源
+
+- 上游 31 条 HF 链接全部换成魔搭 / HF-Mirror / AtomGit / GitCode 可达源
+- 分组：4B 中文日常（8GB 机）/ 8B 质量（12GB+）/ 宽松对齐第三方 /
+  上游原生高内存 / 工具与草稿包
+- **上游默认主推的 Qwen4-35B 96E-Turbo 置顶做显眼警示**：10.10 GiB、
+  16GB+、剪枝 62.5%、中文弱、还需 .pack 草稿 —— 避免 12GB 机误下
+- 每条给「打开下载页 / 复制直链 / 复制命令」三种方式；
+  只有已核实文件名的条目才给文件直链
+
+> 直链说明：本仓库运行环境出口被策略拦截，未能对魔搭 / HF-Mirror 直链做实测。
+> 若点击后返回网页而非文件，说明镜像尚未缓存，请用页面链接或命令行（都支持断点续传）。
+> 「宽松对齐」全是第三方去拒绝方向产物，非官方，风险见卡片红字，自行判断合规边界。
+> 通用 GGUF 走 llama.cpp 兼容路径，不是 `quanta_core` 原生加速。
+
+### ③ 上下文策略（context policy）
+
+上游只有「全量历史」，聊两句就可能触发 400 `Prompt exceeds context size`。
+本版在设置里加了可切换的**上下文管理策略**：
+
+| 策略 | 行为 |
+| --- | --- |
+| 滚动窗口（默认，推荐） | 稳定 system 前缀 + 最近 6 轮；**只在估算超预算时批量推进窗口起点**，之后窗口不动 |
+| 完整历史 | 全量重发，KV 命中最高，但长对话会撞上限 |
+| 要点压缩 | 滚动时把被丢掉的轮次压成一条「历史要点」插在前面，保留早期关键句 |
+
+可再调「保留轮数」（2–16）和「触发阈值」（40%–95% 上下文）。
+
+**为什么不是每轮掐头**：服务端按最长公共前缀复用 KV，每轮改前缀会让命中率
+从约 93% 掉到约 28%（llama.cpp 社区 compaction 基准）。批量触发才兼顾
+「不报错」和「TTFT 不炸」。窗口只影响发给模型的内容，界面里的历史不会删。
+策略切换会自动换 KV slot key，避免缓存串味。
+
+### ④ 沿用前几版的中文修复
+
+默认简体中文 + 中文 system prompt、中文联网搜索模板、英文身份模板覆写、
+App 层复读护栏、Think 默认关、独立包名。
 
 ## 安装
 
-Releases 里下载 `tarkh-zh-cn-arm64.apk`，直接安装（可与官方版并存，数据独立，默认中文设置一定会生效）。
+```
+https://github.com/zjh1934/tarkh-zh/releases/latest/download/tarkh-zh-cn-arm64.apk
+```
+直接覆盖安装（同一签名，不用卸载）。模型放进 App 内提示的目录后点 Rescan。
 
-## 必须说清的局限
+## 局限
 
-这是 **App / prompt 层** 的中文友好，不是重训权重。上游 `96E-Turbo` 剪掉 62.5% 专家、
-MoE 压到 Q2，中文理解本身被压缩削弱，中文校准语料也没公开。
-要更好的中文理解，换 `256E-Unpruned`（0% 剪枝，16GB+ 内存）或换 MiniCPM5 档。
-
-原生引擎（quanta_core）未改动，本分支复用官方 v1.3.1 APK 内的 .so，由 CI 注入 jniLibs。
-模型权重、量化工具链仍归上游作者所有，本分支只改 Flutter / Kotlin 层。
+这是 App / prompt 层改造，**不重训权重**。上游 `96E-Turbo` 剪枝 62.5% + Q2，
+中文理解本身被削弱；要更好中文请换 `256E-Unpruned`（0% 剪枝，16GB+）或
+MiniCPM5 档，或直接用本版模型库里的 Qwen3-4B / 8B 官方中文 GGUF。
+原生引擎 `quanta_core` 未改动，复用官方 v1.3.1 APK 的 `.so`。
+上游仓库没有 LICENSE 文件，商用前请自行确认权利状态。

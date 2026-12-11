@@ -6,6 +6,7 @@ import '../../../domain/models/chat_settings.dart';
 import '../../core/quanta_motion.dart';
 import '../chat/chat_view_model.dart';
 import 'language_picker_sheet.dart';
+import '../../../domain/models/context_policy.dart';
 
 class SettingsSheet extends StatelessWidget {
   const SettingsSheet({super.key, required this.viewModel});
@@ -171,6 +172,77 @@ class SettingsSheet extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 18),
+                // 上下文管理策略：默认「滚动（批量触发）」，可切完整 / 要点压缩。
+                Text(
+                  '上下文策略',
+                  style: Theme.of(context).textTheme.labelLarge,
+                ),
+                const SizedBox(height: 6),
+                DropdownButtonFormField<ContextPolicy>(
+                  key: ValueKey(settings.contextPolicy),
+                  initialValue: settings.contextPolicy,
+                  decoration: const InputDecoration(
+                    labelText: '每轮发给模型的对话历史',
+                    border: OutlineInputBorder(),
+                    isDense: true,
+                  ),
+                  items: const [
+                    DropdownMenuItem(
+                      value: ContextPolicy.rolling,
+                      child: Text('滚动窗口（推荐 · 超长才压缩）'),
+                    ),
+                    DropdownMenuItem(
+                      value: ContextPolicy.full,
+                      child: Text('完整历史（缓存最快 · 长对话会报错）'),
+                    ),
+                    DropdownMenuItem(
+                      value: ContextPolicy.compact,
+                      child: Text('要点压缩（保留早期关键句）'),
+                    ),
+                  ],
+                  onChanged: (v) {
+                    if (v != null) {
+                      viewModel.updateSettings(
+                        viewModel.settings.copyWith(contextPolicy: v),
+                      );
+                    }
+                  },
+                ),
+                if (settings.contextPolicy != ContextPolicy.full) ...[
+                  const SizedBox(height: 6),
+                  Text('保留最近 ${settings.rollingTurns} 轮'),
+                  Slider(
+                    value: settings.rollingTurns.toDouble().clamp(2, 16),
+                    min: 2,
+                    max: 16,
+                    divisions: 14,
+                    label: '${settings.rollingTurns} 轮',
+                    onChanged: (v) => viewModel.updateSettings(
+                      viewModel.settings.copyWith(rollingTurns: v.round()),
+                    ),
+                  ),
+                  Text(
+                    '触发阈值 · ${(settings.contextBudgetRatio * 100).round()}% 上下文',
+                  ),
+                  Slider(
+                    value: settings.contextBudgetRatio.clamp(0.4, 0.95),
+                    min: 0.4,
+                    max: 0.95,
+                    divisions: 11,
+                    label: '${(settings.contextBudgetRatio * 100).round()}%',
+                    onChanged: (v) => viewModel.updateSettings(
+                      viewModel.settings.copyWith(contextBudgetRatio: v),
+                    ),
+                  ),
+                ],
+                Text(
+                  '滚动只在超预算时批量推进，窗口稳定期间可继续复用 KV 前缀。'
+                  '已显示的历史不会删除，只影响发给模型的内容。',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                ),
+                const SizedBox(height: 12),
                 _TokenLimitField(
                   value: settings.maxTokens,
                   onChanged: (value) => viewModel.updateSettings(

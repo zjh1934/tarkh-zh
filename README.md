@@ -1,6 +1,7 @@
 > **非官方二次开发版 / Unofficial community fork**
 > **上游（请先给它点 ⭐）：[RubenTorney/tarkh](https://github.com/RubenTorney/tarkh)**
 > 本仓库由上游 fork 而来，原生引擎 `quanta_core` 与模型权重均归原作者；我们只改 Flutter / Kotlin 与 prompt 层。
+> **固定包名 `dev.tarkh.cn` + 固定签名**：升级直接覆盖安装，不用卸载，模型与聊天记录都保留。
 
 <p align="center">
   <a href="https://github.com/RubenTorney/tarkh"><img src="https://img.shields.io/badge/Upstream-RubenTorney%2Ftarkh-2D6A4F?style=for-the-badge&logo=github" alt="Upstream"></a>

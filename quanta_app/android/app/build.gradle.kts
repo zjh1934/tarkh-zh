@@ -4,6 +4,10 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// 固定签名：CI 每次注入同一份 tarkh-zh.jks，签名证书指纹恒定，
+// 覆盖安装不报 "应用未安装 / 签名冲突"，不需要先卸载。
+val zhKeystore = file("tarkh-zh.jks")
+
 android {
     namespace = "dev.quanta.quanta_app"
     compileSdk = flutter.compileSdkVersion
@@ -40,11 +44,22 @@ android {
         )
     }
 
+    signingConfigs {
+        if (zhKeystore.exists()) {
+            create("zhRelease") {
+                storeFile = zhKeystore
+                storePassword = "tarkhzh"
+                keyAlias = "tarkhzh"
+                keyPassword = "tarkhzh"
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // 有固定密钥就用它；本地没有时退回 debug，保证源码照样能编译。
+            signingConfig = signingConfigs.findByName("zhRelease")
+                ?: signingConfigs.getByName("debug")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(

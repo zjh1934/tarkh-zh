@@ -10,7 +10,7 @@ import '../../../domain/models/peer_pairing.dart';
 import '../../core/qr_code_view.dart';
 import '../../core/quanta_motion.dart';
 import '../chat/chat_view_model.dart';
-import 'model_library_sheet.dart';
+import 'model_library_zh_sheet.dart';
 import 'qr_scan_page.dart';
 
 /// Top-level tabs of Tarkh's unified Swiss-Monochrome AI Engine Hub.
@@ -665,7 +665,7 @@ class _EngineSheetState extends State<EngineSheet> {
             ),
             _pillTab(
               key: const Key('models_subtab_library'),
-              label: context.tr('RAM Library', 'Bibliothèque RAM'),
+              label: context.tr('模型下载', 'Modèles'),
               selected: _modelsSubTab == _ModelsSubTab.library,
               isDark: isDark,
               onTap: () =>
@@ -676,17 +676,10 @@ class _EngineSheetState extends State<EngineSheet> {
       ),
       const SizedBox(height: 12),
       if (_modelsSubTab == _ModelsSubTab.library)
-        ModelLibrarySheet(
-          embedded: true,
+        ModelLibraryZhSheet(
           memory: _vm.memory,
           installedModels: _vm.localFiles,
           onOpenUrl: _vm.openUrl,
-          onLoadInstalled: (m) async {
-            if (!_vm.settings.useEmbedded) {
-              _vm.updateSettings(_vm.settings.copyWith(useEmbedded: true));
-            }
-            await _vm.loadModel(m);
-          },
           dropFolder: dirs?.dropFolder,
           busy: busy,
         )

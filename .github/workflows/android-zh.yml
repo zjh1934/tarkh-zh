@@ -25,12 +25,21 @@ jobs:
           channel: stable
           cache: true
 
-      - name: 打印 Flutter / Dart 版本
-        run: flutter --version
-
       - name: 接受 Android 许可
         run: |
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null 2>&1 || true
+
+      - name: 固定包名与签名校验
+        run: |
+          grep -q 'applicationId = "dev.tarkh.cn"' quanta_app/android/app/build.gradle.kts
+          echo "包名固定: dev.tarkh.cn"
+
+      - name: 注入固定签名密钥（每次同一份，覆盖安装无需卸载）
+        run: |
+          printf '%s' 'MIIKtgIBAzCCCmAGCSqGSIb3DQEHAaCCClEEggpNMIIKSTCCBbAGCSqGSIb3DQEHAaCCBaEEggWdMIIFmTCCBZUGCyqGSIb3DQEMCgECoIIFQDCCBTwwZgYJKoZIhvcNAQUNMFkwOAYJKoZIhvcNAQUMMCsEFEvkz6mUfrlU9pelDe2s7/6qOS6+AgInEAIBIDAMBggqhkiG9w0CCQUAMB0GCWCGSAFlAwQBKgQQsxAcaspkR6OYyXugsn3xLASCBNAh2u7OcT2qUL9AhmkSiuKOcIhvJTk6+I+TxSbNFfgl9sC8cz+a7/PjtlpQcO4fSQa5Zkgk45sZeAh58Vf2/pWPPkjBzm/tJBUki+sFatO0ZgqY3ZkkTDSLSlyr+VCmWxXbYXU3ZpKbjidDEIlK3Nu35m3E18a9u2wEdQNRxG9B3m4bO6uIcocklAfcGINWKFyIAasEpU7BLsJbivQBpJfgVBbzxFZVVAL4yFvj5sgDE1MnmnB8AjwhB7Pq+kfDhHEa3P3CxcPZD+WaON+RdszSb/CRY/7/FhquZxhOMQHCIZxNvbQzISuljfYRtFMtQkRXgPSnL22aiEY+BqlC0UxWfwRpgwgqnuRgNAVe45wK8CGxiOkK4MQemoNApk6CoOKracphvpvimBe7C/JwUCdT31HScdBRGGjPtFIJoXPAw4F24Y+aWhUnVcHtfBPfbeKcJre60tNCWMJ47LCbqArDL9c8R9ksS43kS14JAE4k0d8BsmKHQptsRpboqI9Fs45Q+8oFBOBxqI07+kQq/mmnljBgsBB8H/MyEOeX4T42yvhcv0WNoj4Okz5ZG5DF34BYa8MN+EoUIrYybRDdpBiGZo/PxSEyXLXiQTYpPwJRq+IzWrF7NtykBoakMYQjnNfPWycI535MpKAx//ox3Tz51barWZfKrsdY+uP5wBITPLLAVTEU+3q5YjOfONKow6WYDKeBYmlzsDmi1+ZOJbm00FsCxtOoJr8OyIKu7WVMc3Dya1Jg0r9HJW9PhhE8EezQP5YkBjsMM+zYRVCNYT0A1V4jgQhgacwCjGNFvNIwYZtikfhqNtiFp3Ufi6RbjLMMki0Yn4N2IdOOLR7ucsWJqgX1LziOyXbojD3o7RdU89ZNAnKP04ABQTvjtLuoCfYbQnJ6EYT9V3xRyDqyVvNE8CiA5sHB3WDVvuGF4juNQhjl0iOC3n0N0oxzKtDjwSSeicMg+fBWdtFOxFogYDeHmq8uBV64plbPS1N7N5ayw7D799yuyV/yRisrfhNappkOEaqxZpoIKnQLgI98IETJ0O91DCRsucK0Kpwg4wuZYd8r7OqYLcMh3Z9HYOE+qLMmJ/MYk3hTJWhIBQNNqZGNTKlqd1rvl31OSIcBk+zwxUnTnSt/gkYZ3DxrD4ujki3k0+fqdYG9W0Lkam8JF2fiScChXzvS5RthigXqkxl0R+ufz5/jPCqO7Sk2+pRwjbnkadpxCcDWJsf/WUJbGnStV8gzLuXBue3wUcP+9z7yQvVi6r8kAumLZpCe26t5GPbkxGAnRmektRiHwJdJBhEjCEQNO+mvqLyjsDn8O22ZU9eePotWpEv7HVaWnse261C9Uyq6TENuctw/oQbvZKh3jyHNX9AEMEEZDQ72VgA0nV614EcFGJl88Nyn//RlhZCJr6M4jAU7om8jhWkY7QXoHEIupJHTQbZxej99pWVkrS2CnZlRXE5GweBcpX6GacOGpXyCJhETn591ifcfQ4cbeQqnrsab/R8P4fO5vU1vWiWSJsBuYUo0u5rGugeUsXvUqX/inH2MMNi8HN+dFH09UKHsGm9VOrluXlUBJH8sNYE48s3PG6omNdoka3teARXKNFJShl+f7+STfjp3ER19qT7A6v9jrocp4YAiN3CwVDFCMB0GCSqGSIb3DQEJFDEQHg4AdABhAHIAawBoAHoAaDAhBgkqhkiG9w0BCRUxFAQSVGltZSAxNzk2OTgyOTg0NTI4MIIEkQYJKoZIhvcNAQcGoIIEgjCCBH4CAQAwggR3BgkqhkiG9w0BBwEwZgYJKoZIhvcNAQUNMFkwOAYJKoZIhvcNAQUMMCsEFCrszgsNwD601d6iPiL7Z7YIIBwoAgInEAIBIDAMBggqhkiG9w0CCQUAMB0GCWCGSAFlAwQBKgQQXPvIE9vOHaJvaXKyq0zAVYCCBADEeth4j/rf2Cbgd05EhBnsozwIp/zhMQT3DJ2Xfx2l0NKqIIxJqxjtNizgmEJvaq15wRR7WA5r4QUykadl689YOfEDlABIfmJUKNaGfTrbzYeVOubZjFzeMvYGLHYCjC43O5sM+GYs9YEJSVBM5LNr6kJEL03BsIVJmIULnQX4saFTd0gMj2PvzTvqebDW0lr+u0rgdgpfXgc6lGLb4D2GeUONnxcylogHJ21I06GMStSMvL2/WH1UwqXcEpO5j8e/aUUJwUrwhhrd5Z16eJLRIw+XS00Ab5+GMoIzRu3soLONY+vlCJ1KIpKc5btaFd36wX5DUVoEj8pRGx6IGrcZjAyoPF9WWx6rcssXO7FJ60+ZPtlqlv9NpKk5A8KXM0ANZQsKwJlHYtrdoJhFYzuU6efEIoBAJcvsV/GKbWN347pIOtereiS1rlHgCfToNL5MQKZcfqTpP3TEZ9lzWnHzXdihJEU3rGdqs9fcdvKDrlZO4ezRmf2+f40H8YsFRJ89/0H4+rKQ+nkpLq4HrpRBMm/aW1RHjnpik7f/Wjyp2VSH10oO2L2RN7FfITeVzXHEkYG7f8h7OE48QzdT+EtFFWVVsboqZcjx2ONCvK+8gyuV8h1912st07xGZLr9X/o+JcxIVhGZr0oSDDW3wWyiyaVMeX0V8x9nh++37RcelhkgkU3/Tz9sUt2HyL8Qzb2FyMtLb4YLNiYvqW/Bk/ER3Rcnp2r4cJjkcUzf57quDyqqz7mfT0Wg1mXHkohlIi0HnIVm6nJHFt5ObjMxQtjscZd+4ugyTYfW9l0gQc0cwTDBzvkUYfxMpA5xfo6S4E+9VKtI79qZ6G9E6fU4o3x+/4EYzygF7JRJKefHD2wwOgJpEE142cqTwZ12itjrAJWM8H9YQ3IQv4OJ5LugJssq5aomuE/jgAqf0Dclnp3mwS87sJt7YIxIhTxKGA2L1mYWZIfStsU/JbCaYh7VW4F1+hpoh/yL0vq6NeLCQ7QaSUhgCYYc3fHcSiw2zThMOFqOpb/1+0fCnOnHMXuxu3X/7S4hzxpUX7HvAf7CDEVNhj6poxww9VVLBE9VJf7F0CdBXKlnKePALCSRGp/moOVlUVnh0Ej9g7zfOp+F1naYlHquk85QlRkPpEd9QuxlD44jXuce346bjcfSMFwSi6jwSWfo2eKvVAp48hHGgldCzluKkAqRiv9Idi/whLlRReqcoyZj57XamTo0KgDOyFV+i9Kis7Zi3BovJCgNXotJP+pywUHAiGiBhend5IgFiljMGGjPsR/jIGv2u4pKE/qeFmwRfmcljpNaU/2wgsfovQMdyDvyAIkgg3dtGCv5jtVMHWYI5icLNpnobG4ORijpME0wMTANBglghkgBZQMEAgEFAAQgn2dQEhjJ16C94+GkdSpBGkXLwdFs39Z3d8/YIAniWJUEFDmxTZoyyUseEdmjgPbf7Qw617kyAgInEA==' | base64 -d > quanta_app/android/app/tarkh-zh.jks
+          keytool -list -v -keystore quanta_app/android/app/tarkh-zh.jks \
+            -storepass tarkhzh 2>/dev/null | grep 'SHA256:'
+          echo "签名指纹固定，见 docs/SIGNING.md"
 
       - name: 复用官方 v1.3.1 APK 内的原生引擎库
         run: |
@@ -79,5 +88,5 @@ jobs:
           sha256sum tarkh-zh-cn-arm64.apk
           TAG="v1.3.1-zh-${{ github.run_number }}"
           gh release create "$TAG" tarkh-zh-cn-arm64.apk \
-            --title "Tarkh v1.3.1 中文友好版 (arm64)" \
-            --notes "基于上游 v1.3.1：默认简体中文界面 + 中文 system prompt + 中文联网模板 + 复读截断；包名 dev.tarkh.cn 可与官方版并存。"
+            --title "Tarkh v1.3.1 中文友好版 (arm64) · ${{ github.run_number }}" \
+            --notes "固定包名 dev.tarkh.cn + 固定签名，可直接覆盖安装。国内模型库 / 上下文策略 / 中文身份覆写。见 README-ZH.md。"

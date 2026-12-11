@@ -15,6 +15,7 @@ import '../../../data/services/web_search.dart';
 import '../../../domain/models/attachment.dart';
 import '../../../domain/models/chat_message.dart';
 import '../../../domain/models/chat_settings.dart';
+import '../../../domain/models/context_policy.dart';
 import '../../../domain/models/exposure_policy.dart';
 import '../../../domain/models/peer_pairing.dart';
 import '../../../domain/models/zh_reply_guard.dart';
@@ -352,6 +353,18 @@ class ChatViewModel extends ChangeNotifier {
   List<ChatMessage> get messages => List.unmodifiable(_messages);
 
   final List<Map<String, dynamic>> _history = [];
+  final ContextWindow _contextWindow = ContextWindow();
+
+  /// 本轮真正发给模型的历史（UI 里的 _history 仍保留全量，供显示与归档）。
+  List<Map<String, dynamic>> get _windowedHistory => _contextWindow.build(
+        history: _windowedHistory,
+        policy: _settings.contextPolicy,
+        contextSize: _settings.contextSize,
+        maxTokens: _settings.maxTokens,
+        rollingTurns: _settings.rollingTurns,
+        budgetRatio: _settings.contextBudgetRatio,
+        systemPrompt: _settings.systemPrompt,
+      );
 
   final List<QuantaAttachment> _attachments = [];
   List<QuantaAttachment> get attachments => List.unmodifiable(_attachments);
@@ -1156,6 +1169,7 @@ class ChatViewModel extends ChangeNotifier {
           _attachments.clear();
           _messages.clear();
           _history.clear();
+    _contextWindow.reset();
           for (final item in incoming.whereType<Map>()) {
             final roleStr = (item['role'] ?? 'user').toString();
             final content = (item['content'] ?? '').toString();
@@ -1547,6 +1561,7 @@ class ChatViewModel extends ChangeNotifier {
     stopGeneration();
     _messages.clear();
     _history.clear();
+    _contextWindow.reset();
     _attachments.clear();
     _chatId = null;
     _notify();
@@ -1725,7 +1740,7 @@ class ChatViewModel extends ChangeNotifier {
         settings: request,
         text: promptText,
         attachments: sentAttachments,
-        history: _history,
+        history: _windowedHistory,
         stream: true,
         capabilities: _caps,
       );
@@ -1822,7 +1837,7 @@ class ChatViewModel extends ChangeNotifier {
       settings: request,
       text: effectivePrompt,
       attachments: sentAttachments,
-      history: _history,
+      history: _windowedHistory,
       stream: true,
       capabilities: _caps,
     );
@@ -1835,7 +1850,10 @@ class ChatViewModel extends ChangeNotifier {
     );
     _activeUserMessagePayload = userMessagePayload;
     final sw = Stopwatch()..start();
-    final cacheChat = _settings.useEmbedded ? _chatId : null;
+    // 策略切换会让 prompt 前缀变化，slot key 加策略后缀避免命中旧 KV 串味。
+    final cacheChat = _settings.useEmbedded
+        ? '${_chatId}-${_settings.contextPolicy.name}'
+        : null;
     final useDiskCache = _settings.persistContext && cacheChat != null;
 
     var rawContent = '';
