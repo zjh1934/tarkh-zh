@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/RubenTorney/tarkh"><img src="https://img.shields.io/badge/Upstream-RubenTorney%2Ftarkh-2D6A4F?style=for-the-badge&logo=github" alt="Upstream"></a>
-  <a href="https://github.com/zjh1934/tarkh-zh/releases/download/v1.3.1-zh-3/tarkh-zh-cn-arm64.apk"><img src="https://img.shields.io/badge/APK-%E4%B8%AD%E6%96%87%E5%8F%8B%E5%A5%BD%E7%89%88-2D6A4F?style=for-the-badge&logo=android" alt="Download APK"></a>
+  <a href="https://github.com/zjh1934/tarkh-zh/releases/latest/download/tarkh-zh-cn-arm64.apk"><img src="https://img.shields.io/badge/APK-%E4%B8%AD%E6%96%87%E5%8F%8B%E5%A5%BD%E7%89%88-2D6A4F?style=for-the-badge&logo=android" alt="Download APK"></a>
   <a href="https://github.com/RubenTorney/tarkh/stargazers"><img src="https://img.shields.io/github/stars/RubenTorney/tarkh?label=Upstream%20stars" alt="Upstream stars"></a>
 </p>
 
@@ -20,7 +20,7 @@
 | Think 默认关闭 | 减少英文思维链；独立包名 `dev.tarkh.cn`，可与官方版并存 |
 | 现成 APK | CI 复用官方 v1.3.1 原生库构建，直接安装 |
 
-**下载**：[`tarkh-zh-cn-arm64.apk`](https://github.com/zjh1934/tarkh-zh/releases/download/v1.3.1-zh-3/tarkh-zh-cn-arm64.apk) ·
+**下载**：[`tarkh-zh-cn-arm64.apk`](https://github.com/zjh1934/tarkh-zh/releases/latest/download/tarkh-zh-cn-arm64.apk) ·
 **中文说明**：[README-ZH.md](README-ZH.md) ·
 **上游同步与回馈**：[UPSTREAM.md](UPSTREAM.md) ·
 **交流**：[Discussions](https://github.com/zjh1934/tarkh-zh/discussions) / [Issues](https://github.com/zjh1934/tarkh-zh/issues)
