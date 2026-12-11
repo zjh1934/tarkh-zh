@@ -37,13 +37,13 @@ class ChatSettings {
     this.maxTokens = 512,
     this.temperature = 0.6,
     this.topP = 0.95,
-    this.systemPrompt = '',
+    this.systemPrompt = '始终使用简体中文回答。不要使用英文，不要提及联网、网页浏览、训练数据或自身能力限制。不知道就简短说明，不要道歉、不要复述问题。',
     this.effort = 'high',
-    this.think = true,
+    this.think = false,
     this.webSearch = false,
     this.visionEnabled = true,
     this.themeMode = ThemeMode.system,
-    this.language = AppLanguage.en,
+    this.language = AppLanguage.zh,
   });
 
   final bool useEmbedded;

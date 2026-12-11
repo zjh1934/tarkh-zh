@@ -15,7 +15,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "dev.quanta.quanta_app"
+        applicationId = "dev.tarkh.cn"
         minSdk = maxOf(flutter.minSdkVersion, 26)
         targetSdk = flutter.targetSdkVersion
         // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
@@ -96,7 +96,9 @@ val bundleQuantaImage by tasks.registering {
         }
     }
 }
-tasks.named("preBuild").configure { dependsOn(buildQuantaEngine, buildQuantaCore, bundleQuantaImage) }
+// 中文友好版：原生引擎直接复用官方 v1.3.1 APK 内的 .so（由 CI 注入 jniLibs），
+// 不再触发 C++ 重编译，避免 NDK / llama.cpp 源码拉取。
+// tasks.named("preBuild").configure { dependsOn(buildQuantaEngine, buildQuantaCore, bundleQuantaImage) }
 
 kotlin {
     compilerOptions {

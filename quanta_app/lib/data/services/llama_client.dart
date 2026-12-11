@@ -243,8 +243,8 @@ Map<String, dynamic> prepareInklingTextChat(
           {
             'role': 'user',
             'content':
-                'Previous conversation for reference: $quoted\n\n'
-                'Current user message: ${messages.last['content']}',
+                '以下历史对话仅供参考，请勿重复其中的句子：\n$quoted\n\n'
+                '请用简体中文直接回答当前问题：${messages.last['content']}',
           },
         ],
       };
@@ -257,8 +257,8 @@ Map<String, dynamic> prepareInklingTextChat(
       {
         'role': 'system',
         'content':
-            'Respond to the latest user message in its language. '
-            'Use earlier messages only as context. Give the answer directly.',
+            '始终使用简体中文回答最新一条用户消息。'
+            '更早的消息只作为背景资料，直接给出答案，不要道歉或复述问题。',
       },
       ...messages,
     ],

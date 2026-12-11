@@ -17,6 +17,7 @@ import '../../../domain/models/chat_message.dart';
 import '../../../domain/models/chat_settings.dart';
 import '../../../domain/models/exposure_policy.dart';
 import '../../../domain/models/peer_pairing.dart';
+import '../../../domain/models/zh_reply_guard.dart';
 
 enum EngineConnectionState { idle, checking, connected, offline, locked }
 
@@ -1897,7 +1898,7 @@ class ChatViewModel extends ChangeNotifier {
         final idx = _messages.length - 1;
         if (idx >= 0 && _messages[idx].id == assistantId) {
           _messages[idx] = _messages[idx].copyWith(
-            text: split.content,
+            text: sanitizeChineseReply(split.content),
             reasoning: split.reasoning,
           );
           _notify();
@@ -1907,7 +1908,7 @@ class ChatViewModel extends ChangeNotifier {
       sw.stop();
       if (_activeRequestClient == reqClient) {
         final split = splitThinkTags(rawContent, rawReasoning);
-        final finalText = split.content;
+        final finalText = sanitizeChineseReply(split.content);
         final elapsed = sw.elapsedMilliseconds / 1000.0;
         final stats = _formatStats(
           elapsed,

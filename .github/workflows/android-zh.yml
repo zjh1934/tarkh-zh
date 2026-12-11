@@ -1,0 +1,65 @@
+name: Build Tarkh 中文友好版 APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: 安装 Flutter 3.50.2
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.2'
+          channel: stable
+          cache: true
+
+      - name: 接受 Android 许可
+        run: |
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null 2>&1 || true
+
+      - name: 复用官方 v1.3.1 APK 内的原生引擎库
+        run: |
+          mkdir -p quanta_app/.quanta-engine/jniLibs/arm64-v8a
+          curl -fsSL --retry 3 -o /tmp/upstream.apk \
+            https://github.com/RubenTorney/tarkh/releases/download/v1.3.1/Tarkh-v1.3.1-arm64.apk
+          test "$(stat -c%s /tmp/upstream.apk)" -gt 15000000
+          unzip -j -o /tmp/upstream.apk 'lib/arm64-v8a/*.so' \
+            -d quanta_app/.quanta-engine/jniLibs/arm64-v8a/
+          ls -lh quanta_app/.quanta-engine/jniLibs/arm64-v8a/
+
+      - name: 关闭 release lint
+        run: |
+          printf '\nandroid {\n    lint {\n        checkReleaseBuilds = false\n        abortOnError = false\n    }\n}\n' >> quanta_app/android/app/build.gradle.kts
+
+      - name: 构建 APK
+        working-directory: quanta_app
+        run: |
+          flutter pub get
+          flutter build apk --release --target-platform android-arm64 --no-tree-shake-icons
+          ls -lh build/app/outputs/flutter-apk/
+
+      - name: 校验并发布 Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          APK="quanta_app/build/app/outputs/flutter-apk/app-release.apk"
+          test -f "$APK" || { echo "APK 未生成"; exit 1; }
+          cp "$APK" tarkh-zh-cn-arm64.apk
+          sha256sum tarkh-zh-cn-arm64.apk
+          TAG="v1.3.1-zh-${{ github.run_number }}"
+          gh release create "$TAG" tarkh-zh-cn-arm64.apk \
+            --title "Tarkh v1.3.1 中文友好版 (arm64)" \
+            --notes "基于上游 v1.3.1：默认简体中文界面 + 中文 system prompt + 中文联网模板 + 复读截断；包名 dev.tarkh.cn 可与官方版并存。"

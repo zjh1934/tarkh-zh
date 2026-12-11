@@ -438,8 +438,12 @@ class WebSearchService {
   }) {
     if (results.isEmpty) return userPrompt;
     final date = (now ?? DateTime.now()).toIso8601String().split('T').first;
+    final isZh = language == AppLanguage.zh;
+    final isFr = language == AppLanguage.fr;
     final buf = StringBuffer();
-    if (language == AppLanguage.fr) {
+    if (isZh) {
+      buf.writeln('[实时联网搜索结果 — $date]');
+    } else if (isFr) {
       buf.writeln('[Résultats de recherche Web en direct — $date]');
     } else {
       buf.writeln('[Live Web Search Results — $date]');
@@ -454,7 +458,14 @@ class WebSearchService {
       buf.writeln('    URL: ${r.url}');
     }
     buf.writeln();
-    if (language == AppLanguage.fr) {
+    if (isZh) {
+      buf.writeln(
+        hasHistory
+            ? '请结合上方完整对话历史，仅在与下面问题相关时使用这些搜索结果，并用 [1]、[2] 标注来源。请始终用简体中文回答。'
+            : '请使用这些实时搜索结果准确回答下面的问题，用 [1]、[2] 标注来源。请始终用简体中文回答。',
+      );
+      buf.writeln('问题：$userPrompt');
+    } else if (isFr) {
       buf.writeln(
         hasHistory
             ? 'Tiens compte de l’historique complet de la conversation ci-dessus. Utilise ces résultats web en complément uniquement s’ils sont pertinents pour la question suivante et cite les sources utiles entre crochets [1], [2].'
@@ -471,4 +482,4 @@ class WebSearchService {
     }
     return buf.toString();
   }
-}
+
