@@ -276,13 +276,13 @@ class _ModelLibraryZhSheetState extends State<ModelLibraryZhSheet> {
                   label: const Text('打开下载页', style: TextStyle(fontSize: 11.5)),
                 ),
                 if (m.fileUrl != null)
-                  OutlinedButton.icon(
+                  TextButton.icon(
                     onPressed: () => _copy(m.fileUrl!, '文件直链'),
                     icon: const Icon(Icons.link_rounded, size: 15),
                     label: const Text('复制直链', style: TextStyle(fontSize: 11.5)),
                   ),
                 if (m.cli != null)
-                  OutlinedButton.icon(
+                  TextButton.icon(
                     onPressed: () => _copy(m.cli!, '下载命令'),
                     icon: const Icon(Icons.terminal_rounded, size: 15),
                     label: const Text('复制命令', style: TextStyle(fontSize: 11.5)),

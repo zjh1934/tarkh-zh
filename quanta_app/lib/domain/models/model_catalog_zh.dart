@@ -81,7 +81,7 @@ String _hfDirect(String repo, String file) =>
     '${_hf}$repo/resolve/main/$file?download=true';
 
 /// 置顶警示：上游默认主推的 35B 包门槛最高、中文最弱，必须一眼看见。
-const ZhModel kHighRamWarningModel = ZhModel(
+final ZhModel kHighRamWarningModel = ZhModel(
   id: 'qwen4-35b-tarkh',
   name: 'Qwen4-35B-A3B · Tarkh Mobile 96E-Turbo',
   group: ZhModelGroup.upstream,
@@ -101,7 +101,7 @@ const ZhModel kHighRamWarningModel = ZhModel(
   needsCompanion: true,
 );
 
-const List<ZhModel> kZhModels = [
+final List<ZhModel> kZhModels = [
   // ---- 4B 级 · 中文日常 ----
   ZhModel(
     id: 'qwen3-4b-q4km',
